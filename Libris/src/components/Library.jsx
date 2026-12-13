@@ -416,7 +416,7 @@ export default function Library({
         <div className="drop-overlay">
           <div className="drop-overlay-inner">
             <strong>Drop your novel to publish it</strong>
-            <span className="muted">.txt, .md, .pdf and .docx files, up to 20 MB</span>
+            <span className="muted">.txt, .md, .pdf and .docx files, up to 50 MB</span>
           </div>
         </div>
       )}

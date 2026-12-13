@@ -41,7 +41,7 @@ export default function UploadDialog({ initial, onClose, onSubmit, heading = 'Pu
       return
     }
     if (file.size > MAX_UPLOAD_BYTES) {
-      setError('That file is larger than 20 MB. Split it into smaller parts.')
+      setError('That file is larger than 50 MB. Split it into smaller parts.')
       return
     }
 
@@ -148,7 +148,7 @@ export default function UploadDialog({ initial, onClose, onSubmit, heading = 'Pu
             <span className="muted">
               {fileName
                 ? 'Click to replace the file'
-                : 'PDF and Word files are converted to text — up to 20 MB'}
+                : 'PDF and Word files are converted to text — up to 50 MB'}
             </span>
             <input
               ref={inputRef}

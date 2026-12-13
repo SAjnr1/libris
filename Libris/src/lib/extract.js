@@ -5,7 +5,7 @@ export const ACCEPTED_UPLOADS =
   '.txt,.text,.md,.markdown,.pdf,.docx,text/plain,text/markdown,application/pdf,' +
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 
-export const MAX_UPLOAD_BYTES = 20 * 1024 * 1024
+export const MAX_UPLOAD_BYTES = 50 * 1024 * 1024
 
 const TEXT_EXT = ['.txt', '.text', '.md', '.markdown']
 const LEGACY_DOC = '.doc'
@@ -91,7 +91,7 @@ async function docxToText(file) {
 export async function extractUploadText(file) {
   const kind = uploadKind(file.name)
   if (kind === 'unsupported' || kind === 'legacy-doc') throw new Error(unsupportedMessage(file.name))
-  if (file.size > MAX_UPLOAD_BYTES) throw new Error('That file is larger than 20 MB.')
+  if (file.size > MAX_UPLOAD_BYTES) throw new Error('That file is larger than 50 MB.')
 
   let text
   try {

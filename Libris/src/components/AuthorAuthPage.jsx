@@ -795,11 +795,9 @@ export default function AuthorAuthPage({ route, user, authReady = true, onUser, 
                 <SignupForm onUser={onUser} onToast={onToast} onSwitch={goAuth} />
               )}
 
-              {!user && (route === 'author-login' || route === 'author-signup') && (
+              {!user && (route === 'author-login' || route === 'author-signup') && usingLocalAuth && (
                 <p className="muted tiny auth-note">
-                  {usingLocalAuth
-                    ? 'No database is connected, so accounts are kept in this browser only. Add Neon keys to use real accounts everywhere.'
-                    : 'Accounts are handled by Neon Auth. Your password never reaches the shelf.'}
+                  No database is connected, so accounts are kept in this browser only. Add Neon keys to use real accounts everywhere.
                 </p>
               )}
             </>

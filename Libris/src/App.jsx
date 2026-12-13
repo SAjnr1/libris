@@ -10,9 +10,7 @@ import UploadDialog from './components/UploadDialog'
 import LibrisMark from './components/LibrisMark'
 import { currentUser, isAuthor, signOut } from './lib/auth'
 import { extractUploadText, MAX_UPLOAD_BYTES, unsupportedMessage, uploadKind } from './lib/extract'
-import { parseNovel } from './lib/parse'
 import { authRouteFromHash, goAuth } from './lib/routes'
-import { decodeNovel, encodeNovel, MAX_SHARE_LENGTH } from './lib/share'
 import {
   DEFAULT_SITE_SETTINGS,
   loadAccount,
@@ -277,47 +275,6 @@ export default function App() {
     return () => clearTimeout(timer)
   }, [toast])
 
-  // Import a novel from a share link (#share=...).
-  useEffect(() => {
-    const hash = window.location.hash
-    if (!hash.startsWith('#share=')) return
-
-    const raw = hash.slice('#share='.length)
-    let payload = raw
-    try {
-      payload = decodeURIComponent(raw)
-    } catch {
-      // Keep the raw payload — a malformed hash should show a toast, not crash the app.
-    }
-    window.history.replaceState(null, '', window.location.pathname + window.location.search)
-
-    decodeNovel(payload)
-      .then(async (shared) => {
-        const text = String(shared.text)
-        const { chapters, wordCount } = parseNovel(text)
-        try {
-          const novel = await createNovel({
-            title: shared.title?.trim() || 'Untitled novel',
-            author: shared.author?.trim() || '',
-            description: shared.description?.trim() || '',
-            text,
-            category: shared.category?.trim() || 'Uncategorised',
-            chapterCount: chapters.length,
-            wordCount,
-          })
-          setLibrary((current) => [novel, ...current.filter((item) => item.id !== novel.id)])
-          setToast(`“${novel.title}” was added to your library.`)
-        } catch (error) {
-          setToast(
-            error?.code === 'local-full'
-              ? 'The shared novel is too large to store in this browser.'
-              : 'Could not add the shared novel — the shelf is unavailable right now.',
-          )
-        }
-      })
-      .catch(() => setToast('That share link is invalid or was cut off.'))
-  }, [])
-
   const publish = useCallback(async (draft) => {
     try {
       const novel = await createNovel({
@@ -361,7 +318,7 @@ export default function App() {
       return
     }
     if (file.size > MAX_UPLOAD_BYTES) {
-      setToast('That file is too large — keep it under 20 MB.')
+      setToast('That file is too large — keep it under 50 MB.')
       return
     }
 
@@ -470,20 +427,6 @@ export default function App() {
     [bookmarks, user],
   )
 
-  const handleShare = useCallback(async (novel) => {
-    try {
-      const payload = await encodeNovel(novel)
-      const url = `${window.location.origin}${window.location.pathname}#share=${payload}`
-      if (url.length > MAX_SHARE_LENGTH) {
-        return 'This novel is too long for a share link. Shorter stories work best.'
-      }
-      await navigator.clipboard.writeText(url)
-      return 'Share link copied to your clipboard.'
-    } catch {
-      return 'Could not create a share link in this browser.'
-    }
-  }, [])
-
   const readingNovel = readingId ? library.find((novel) => novel.id === readingId) : null
 
   if (loading) {
@@ -563,7 +506,6 @@ export default function App() {
           progress={progressMap[readingNovel.id]}
           onProgress={handleProgress}
           onClose={() => setReadingId(null)}
-          onShare={handleShare}
           bookmarked={bookmarks.includes(readingNovel.id)}
           onToggleBookmark={() => toggleBookmark(readingNovel.id)}
           onToast={setToast}
@@ -576,6 +518,7 @@ export default function App() {
           user={user}
           onToggleBookmark={toggleBookmark}
           onOpen={setReadingId}
+          onToast={setToast}
           onUploadClick={() => {
             if (usingCloud && !isAuthorAccount) {
               try {

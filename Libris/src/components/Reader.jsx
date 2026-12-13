@@ -45,7 +45,6 @@ export default function Reader({
   progress,
   onProgress,
   onClose,
-  onShare,
   onToggleBookmark,
   bookmarked,
   onToast,
@@ -339,17 +338,6 @@ export default function Reader({
             title={`Bookmarks in this novel${marks.length ? ` (${marks.length})` : ''}`}
           >
             ⚑
-          </button>
-          <button
-            type="button"
-            className="icon-btn"
-            onClick={async () => {
-              const message = await onShare(novel)
-              if (message) onToast(message)
-            }}
-            title="Copy a share link"
-          >
-            ⇱
           </button>
           <button
             type="button"

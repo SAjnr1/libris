@@ -746,11 +746,9 @@ export default function AuthPage({ route, user, onUser, onToast }) {
             <SignupForm onUser={onUser} onToast={onToast} onSwitch={goAuth} />
           )}
 
-          {!user && (route === 'login' || route === 'signup') && (
+          {!user && (route === 'login' || route === 'signup') && usingLocalAuth && (
             <p className="muted tiny auth-note">
-              {usingLocalAuth
-                ? 'No database is connected, so accounts are kept in this browser only. Add Neon keys to use real accounts everywhere.'
-                : 'Accounts are handled by Neon Auth. Your password never reaches the shelf.'}
+              No database is connected, so accounts are kept in this browser only. Add Neon keys to use real accounts everywhere.
             </p>
           )}
         </section>
