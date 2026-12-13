@@ -8,6 +8,7 @@ import {
   uploadKind,
 } from '../lib/extract'
 import { parseNovel } from '../lib/parse'
+import { uploadCoverImage, deleteCoverImage } from '../lib/cloudinary'
 
 const MAX_CHARS = 1500000
 
@@ -26,6 +27,10 @@ export default function UploadDialog({ initial, onClose, onSubmit, heading = 'Pu
   const [category, setCategory] = useState(initial?.category ?? UNCATEGORIZED)
   const [text, setText] = useState(initial?.text ?? '')
   const [fileName, setFileName] = useState(initial?.fileName ?? '')
+  const [coverFile, setCoverFile] = useState(null)
+  const [coverPreview, setCoverPreview] = useState(initial?.coverUrl ?? '')
+  const [removeCover, setRemoveCover] = useState(false)
+  const [uploadingCover, setUploadingCover] = useState(false)
   const [mode, setMode] = useState('file')
   const [error, setError] = useState('')
   const [dragging, setDragging] = useState(false)
@@ -86,6 +91,25 @@ export default function UploadDialog({ initial, onClose, onSubmit, heading = 'Pu
     }
 
     setBusy(true)
+    let coverUrl = initial?.coverUrl
+    let coverPublicId = initial?.coverPublicId
+    if (removeCover) {
+      coverUrl = null
+      coverPublicId = null
+    } else if (coverFile) {
+      setUploadingCover(true)
+      try {
+        const uploaded = await uploadCoverImage(coverFile)
+        coverUrl = uploaded.secureUrl
+        coverPublicId = uploaded.publicId
+      } catch (error) {
+        setError(error.message)
+        setUploadingCover(false)
+        setBusy(false)
+        return
+      }
+      setUploadingCover(false)
+    }
     const result = await onSubmit({
       title: cleanTitle,
       author: author.trim(),
@@ -94,10 +118,18 @@ export default function UploadDialog({ initial, onClose, onSubmit, heading = 'Pu
       category,
       chapterCount: chapters.length,
       wordCount,
+      coverUrl,
+      coverPublicId,
     })
     setBusy(false)
 
-    if (result) setError(result)
+    if (result) {
+      setError(result)
+    } else {
+      if (initial?.coverPublicId && (coverFile || removeCover)) {
+        deleteCoverImage(initial.coverPublicId)
+      }
+    }
   }
 
   return (
@@ -158,6 +190,42 @@ export default function UploadDialog({ initial, onClose, onSubmit, heading = 'Pu
               onChange={(event) => readFile(event.target.files?.[0])}
             />
           </div>
+
+          <label className="field">
+            <span>Cover image (optional)</span>
+            <input
+              type="file"
+              accept="image/*"
+              onChange={(event) => {
+                const file = event.target.files?.[0]
+                if (!file) return
+                setCoverFile(file)
+                setCoverPreview(URL.createObjectURL(file))
+                setRemoveCover(false)
+              }}
+            />
+            {coverPreview && (
+              <img
+                src={coverPreview}
+                alt="Cover preview"
+                style={{ width: '96px', height: '130px', objectFit: 'cover', borderRadius: '8px', marginTop: '6px' }}
+              />
+            )}
+            {(coverPreview || initial?.coverUrl) && !removeCover && (
+              <button
+                type="button"
+                className="btn ghost"
+                style={{ marginTop: '6px', alignSelf: 'flex-start' }}
+                onClick={() => {
+                  setCoverFile(null)
+                  setCoverPreview('')
+                  setRemoveCover(true)
+                }}
+              >
+                Remove cover
+              </button>
+            )}
+          </label>
 
           <div className="field-row">
             <label className="field">
@@ -250,8 +318,8 @@ export default function UploadDialog({ initial, onClose, onSubmit, heading = 'Pu
             <button type="button" className="btn ghost" onClick={onClose}>
               Cancel
             </button>
-            <button type="submit" className="btn primary" disabled={busy || reading}>
-              {busy ? 'Saving…' : submitLabel}
+            <button type="submit" className="btn primary" disabled={busy || reading || uploadingCover}>
+              {uploadingCover ? 'Uploading cover…' : busy ? 'Saving…' : submitLabel}
             </button>
           </footer>
         </form>

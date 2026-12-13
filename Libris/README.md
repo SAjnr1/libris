@@ -17,7 +17,7 @@ If you are developing a production application, we recommend using TypeScript wi
 
 ---
 
-## Run Libris locally
+## Run Libra locally
 
 Node 20.19 or newer is required (developed on Node 24).
 
@@ -30,15 +30,15 @@ Open the printed address — `http://localhost:5173` by default. No configuratio
 
 ### From VS Code
 
-1. **File → Open Folder…** and choose this `Libris` folder — the one containing `package.json` (not its parent).
-2. Press **F5** and choose **Libris in Chrome**. The `libris: dev server` task starts Vite on port 5198 and Chrome opens the app with breakpoints enabled.
+1. **File → Open Folder…** and choose this `Libra` folder — the one containing `package.json` (not its parent).
+2. Press **F5** and choose **Libra in Chrome**. The `libris: dev server` task starts Vite on port 5198 and Chrome opens the app with breakpoints enabled.
 3. To start just the server, use **Terminal → Run Task… → libris: dev server**; stop it with `Ctrl+C`.
 
 `npm run build` writes a production copy to `dist/`, `npm run preview` serves it, and `npm run lint` runs Oxlint.
 
 ## Neon database and accounts (optional)
 
-By default Libris keeps the whole library, reading progress, bookmarks and accounts in this browser's `localStorage`, so a novel is only “public” through a `#share=` link. The setup below moves the data to **Neon Postgres** and the accounts to **Neon Auth (Managed Better Auth)**, so every visitor sees the same shelf and can log in from any device.
+By default Libra keeps the whole library, reading progress, bookmarks and accounts in this browser's `localStorage`, so a novel is only “public” through a `#share=` link. The setup below moves the data to **Neon Postgres** and the accounts to **Neon Auth (Managed Better Auth)**, so every visitor sees the same shelf and can log in from any device.
 
 ### 1. Create the tables
 
@@ -279,7 +279,7 @@ Both URLs are public values — like any browser API key, they identify the proj
 
 ### 5. Accounts (sign up, log in, log out)
 
-Libris has a **Log in** button in the header. It opens the account pages, each with its own address:
+Libra has a **Log in** button in the header. It opens the account pages, each with its own address:
 
 | Page | Address | What it does |
 | --- | --- | --- |

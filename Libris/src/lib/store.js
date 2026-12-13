@@ -84,6 +84,8 @@ export async function updateNovel(id, draft) {
     text: draft.text,
     chapterCount: draft.chapterCount,
     wordCount: draft.wordCount,
+    ...(draft.coverUrl !== undefined ? { coverUrl: draft.coverUrl } : {}),
+    ...(draft.coverPublicId !== undefined ? { coverPublicId: draft.coverPublicId } : {}),
   }
   const next = [...list]
   next[index] = updated

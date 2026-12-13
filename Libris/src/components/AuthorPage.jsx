@@ -2,7 +2,15 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { displayName } from '../lib/auth'
 import { goAuth } from '../lib/routes'
 import { UNCATEGORIZED } from '../lib/categories'
-import LibrisMark from './LibrisMark'
+import LibraMark from './LibraMark'
+
+function hueFor(value) {
+  let hash = 0
+  for (let i = 0; i < value.length; i += 1) {
+    hash = (hash * 31 + value.charCodeAt(i)) % 360
+  }
+  return hash
+}
 
 function formatWords(words) {
   if (!words) return '0 words'
@@ -106,7 +114,7 @@ export default function AuthorPage({ user, novels, cloud, onAdd, onEdit, onDelet
       <div className="author-page">
         <header className="site-header">
           <div className="brand">
-            <strong>Libris</strong>
+            <strong>Libra</strong>
             <span className="muted tiny">Author studio</span>
           </div>
         </header>
@@ -129,9 +137,9 @@ export default function AuthorPage({ user, novels, cloud, onAdd, onEdit, onDelet
     <div className="author-page">
       <header className="site-header">
         <div className="brand">
-          <LibrisMark />
+          <LibraMark />
           <span className="brand-text">
-            <strong>Libris</strong>
+            <strong>Libra</strong>
             <span className="muted tiny">Author studio</span>
           </span>
         </div>
@@ -179,31 +187,63 @@ export default function AuthorPage({ user, novels, cloud, onAdd, onEdit, onDelet
             </div>
           </section>
         ) : (
-          <div className="author-list">
-            {mine.map((novel) => (
-              <article className="author-row" key={novel.id}>
-                <div className="author-row-body">
-                  <h3>{novel.title}</h3>
-                  <p className="muted small">
-                    {novel.author || 'Anonymous'} · {novel.category || UNCATEGORIZED} ·{' '}
-                    {novel.chapterCount} chapters · {formatWords(novel.wordCount)}
-                  </p>
-                  <p className="muted tiny">Added {formatRelative(novel.createdAt)}</p>
-                </div>
-                <div className="author-row-actions">
-                  <button type="button" className="btn ghost" onClick={() => onEdit(novel)}>
-                    Edit
-                  </button>
-                  <button
-                    type="button"
-                    className="btn danger"
-                    onClick={() => onDelete(novel)}
-                  >
-                    Delete
-                  </button>
-                </div>
-              </article>
-            ))}
+          <div className="shelf">
+            {mine.map((novel) => {
+              const hue = hueFor(novel.title + novel.author)
+              return (
+                <article className="card" key={novel.id}>
+                  <div className="cover-wrap">
+                    <div
+                      className="cover"
+                      style={{
+                        backgroundImage: `linear-gradient(155deg, hsl(${hue} 34% 32%), hsl(${(hue + 48) % 360} 42% 17%))`,
+                      }}
+                      aria-label={novel.title}
+                    >
+                      {novel.coverUrl ? (
+                        <img src={novel.coverUrl} alt="" className="cover-image" />
+                      ) : (
+                        <>
+                          <span className="cover-initials">{novel.title.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase()}</span>
+                          <span className="cover-title">{novel.title}</span>
+                          {novel.author && <span className="cover-author">{novel.author}</span>}
+                        </>
+                      )}
+                    </div>
+                    <button
+                      type="button"
+                      className="author-cover-btn author-cover-edit"
+                      onClick={() => onEdit(novel)}
+                      title="Edit novel"
+                      aria-label="Edit novel"
+                    >
+                      ✎
+                    </button>
+                    <button
+                      type="button"
+                      className="author-cover-btn author-cover-delete"
+                      onClick={() => onDelete(novel)}
+                      title="Delete novel"
+                      aria-label="Delete novel"
+                    >
+                      🗑
+                    </button>
+                  </div>
+
+                  <div className="card-body">
+                    <h3>{novel.title}</h3>
+                    <div className="card-meta">
+                      <span className="badge">{novel.category || UNCATEGORIZED}</span>
+                      <span className="muted small">{novel.author || 'Anonymous'}</span>
+                    </div>
+                    <p className="muted tiny">
+                      {novel.chapterCount} chapters · {formatWords(novel.wordCount)}
+                    </p>
+                    <p className="muted tiny">Added {formatRelative(novel.createdAt)}</p>
+                  </div>
+                </article>
+              )
+            })}
           </div>
                 )}
       </main>

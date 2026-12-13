@@ -1,7 +1,7 @@
 -- Self-service author registration.
 --
 -- An authenticated user may insert their own user_id into public.authors (and
--- only their own). This lets the author sign-up flow in Libris register a new
+-- only their own). This lets the author sign-up flow in Libra register a new
 -- author without an administrator. Run this once in the Neon SQL Editor.
 
 -- 1. Make sure RLS is on for public.authors.

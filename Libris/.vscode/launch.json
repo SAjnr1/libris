@@ -2,7 +2,7 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Libris in Chrome",
+      "name": "Libra in Chrome",
       "type": "chrome",
       "request": "launch",
       "url": "http://localhost:5198",

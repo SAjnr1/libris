@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { displayName } from '../lib/auth'
 import { UNCATEGORIZED } from '../lib/categories'
-import LibrisMark from './LibrisMark'
+import LibraMark from './LibraMark'
 
 function hueFor(value) {
   let hash = 0
@@ -64,10 +64,16 @@ function NovelCard({ novel, progress, bookmarked, onOpen, onToggleBookmark, user
           }}
           aria-label={`Read ${novel.title}`}
         >
-          <span className="cover-initials">{initialsFor(novel.title)}</span>
-          <span className="cover-title">{novel.title}</span>
-          {novel.author && <span className="cover-author">{novel.author}</span>}
-          <span className="cover-cta">{percent > 0 ? 'Continue' : 'Read'}</span>
+          {novel.coverUrl ? (
+            <img src={novel.coverUrl} alt="" className="cover-image" />
+          ) : (
+            <>
+              <span className="cover-initials">{initialsFor(novel.title)}</span>
+              <span className="cover-title">{novel.title}</span>
+              {novel.author && <span className="cover-author">{novel.author}</span>}
+              <span className="cover-cta">{percent > 0 ? 'Continue' : 'Read'}</span>
+            </>
+          )}
         </button>
         {user && (
           <button
@@ -248,13 +254,6 @@ export default function Library({
         },
       },
       {
-        id: 'upload',
-        label: 'Upload novel',
-        glyph: '＋',
-        active: false,
-        run: onUploadClick,
-      },
-      {
         id: 'settings',
         label: 'Appearance settings',
         glyph: '⚙',
@@ -265,7 +264,7 @@ export default function Library({
 
     const span = items.length > 1 ? 90 / (items.length - 1) : 0
     return items.map((item, index) => ({ ...item, angle: 180 + index * span }))
-  }, [categories, novels.length, bookmarks.length, section, category, onUploadClick, onOpenSettings])
+  }, [categories, novels.length, bookmarks.length, section, category, onOpenSettings])
 
   // Size the fan so its circles never collide, shrinking them on short screens.
   const [orbit, setOrbit] = useState({ radius: 92, size: 46 })
@@ -310,9 +309,9 @@ export default function Library({
     >
       <header className="site-header">
         <a className="brand" href="#" onClick={(event) => event.preventDefault()}>
-          <LibrisMark />
+          <LibraMark />
           <span className="brand-text">
-            <strong>Libris</strong>
+            <strong>Libra</strong>
             <span className="muted tiny">A shared shelf of novels</span>
           </span>
         </a>

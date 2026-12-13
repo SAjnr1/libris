@@ -7,7 +7,7 @@ import Library from './components/Library'
 import Reader from './components/Reader'
 import SettingsDialog from './components/SettingsDialog'
 import UploadDialog from './components/UploadDialog'
-import LibrisMark from './components/LibrisMark'
+import LibraMark from './components/LibraMark'
 import { currentUser, isAuthor, signOut } from './lib/auth'
 import { extractUploadText, MAX_UPLOAD_BYTES, unsupportedMessage, uploadKind } from './lib/extract'
 import { authRouteFromHash, goAuth } from './lib/routes'
@@ -285,6 +285,8 @@ export default function App() {
         category: draft.category || 'Uncategorised',
         chapterCount: draft.chapterCount,
         wordCount: draft.wordCount,
+        coverUrl: draft.coverUrl,
+        coverPublicId: draft.coverPublicId,
       })
       setLibrary((current) => [novel, ...current])
       setUpload({ open: false, initial: null })
@@ -355,6 +357,8 @@ export default function App() {
         description: novel.description,
         category: novel.category,
         text: novel.text,
+        coverUrl: novel.coverUrl,
+        coverPublicId: novel.coverPublicId,
         fileName: '',
       },
       editingId: novel.id,
@@ -437,7 +441,7 @@ export default function App() {
           <main className="library-main">
             <section className="empty-state">
               <div className="empty-illustration" aria-hidden="true">
-                <LibrisMark />
+                <LibraMark />
               </div>
               <h1>Opening the shelf…</h1>
               <p className="muted">Fetching novels from the shared library.</p>
@@ -573,7 +577,7 @@ export default function App() {
       )}
 
       <footer className="site-footer" role="contentinfo">
-        © 2026 Libris. All rights reserved.
+        © 2026 Libra. All rights reserved.
       </footer>
     </>
   )

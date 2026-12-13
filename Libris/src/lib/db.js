@@ -1,6 +1,7 @@
 // Neon Data API layer. Only imported for its side-effect-free helpers; every
 // function throws on a failed request so callers can show one clear message.
 import { neon, readerId } from './neon'
+import { deleteCoverImage } from './cloudinary'
 
 function rowToNovel(row) {
   return {
@@ -9,6 +10,8 @@ function rowToNovel(row) {
     author: row.author,
     description: row.description,
     text: row.text,
+    coverUrl: row.cover_url,
+    coverPublicId: row.cover_public_id,
     category: row.category,
     chapterCount: row.chapter_count,
     wordCount: row.word_count,
@@ -46,6 +49,8 @@ export async function insertNovel(novel) {
       description: novel.description,
       category: novel.category,
       text: novel.text,
+      cover_url: novel.coverUrl ?? null,
+      cover_public_id: novel.coverPublicId ?? null,
       chapter_count: novel.chapterCount,
       word_count: novel.wordCount,
     })
@@ -57,6 +62,16 @@ export async function insertNovel(novel) {
 
 // Marks, bookmarks and progress are removed by the foreign key cascade.
 export async function deleteNovel(id) {
+  let coverPublicId = null
+  try {
+    const { data } = await neon.from('novels').select('cover_public_id').eq('id', id).maybeSingle()
+    coverPublicId = data?.cover_public_id || null
+  } catch {
+    // Ignore lookup failures; deletion of the row still proceeds.
+  }
+  if (coverPublicId) {
+    await deleteCoverImage(coverPublicId)
+  }
   const { error } = await neon.from('novels').delete().eq('id', id)
   if (error) throw error
 }
@@ -71,6 +86,8 @@ export async function updateNovel(id, novel) {
       description: novel.description,
       category: novel.category,
       text: novel.text,
+      ...(novel.coverUrl !== undefined ? { cover_url: novel.coverUrl } : {}),
+      ...(novel.coverPublicId !== undefined ? { cover_public_id: novel.coverPublicId } : {}),
       chapter_count: novel.chapterCount,
       word_count: novel.wordCount,
     })

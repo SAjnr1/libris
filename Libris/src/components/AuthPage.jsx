@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { displayName, isEmailNotVerifiedError, requestPasswordReset, resendVerificationCode, resetPasswordWithCode, signIn, signInWithGoogle, signOut, signUp, usingLocalAuth, verifyEmailCode } from '../lib/auth'
 import { goAuth } from '../lib/routes'
-import LibrisMark from './LibrisMark'
+import LibraMark from './LibraMark'
 
 function BrandLink() {
   return (
@@ -13,9 +13,9 @@ function BrandLink() {
         goAuth(null)
       }}
     >
-      <LibrisMark />
+      <LibraMark />
       <span className="brand-text">
-        <strong>Libris</strong>
+        <strong>Libra</strong>
         <span className="muted tiny">A shared shelf of novels</span>
       </span>
     </a>
@@ -408,7 +408,7 @@ function LoginForm({ onUser, onToast, onSwitch }) {
       </button>
 
       <p className="auth-switch">
-        New to Libris?{' '}
+        New to Libra?{' '}
         <button type="button" onClick={() => onSwitch('signup')}>
           Create an account
         </button>
@@ -760,7 +760,7 @@ function LogoutPanel({ user, onUser, onToast }) {
 const COPY = {
   login: {
     eyebrow: 'Welcome back',
-    title: 'Log in to Libris',
+    title: 'Log in to Libra',
     blurb: 'Pick up where you left off, with your bookmarks and reading positions intact.',
   },
   signup: {

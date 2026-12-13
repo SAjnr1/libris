@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { displayName, isAuthor, isEmailNotVerifiedError, registerAuthor, requestPasswordReset, resendVerificationCode, resetPasswordWithCode, signIn, signInWithGoogle, signOut, signUp, usingLocalAuth, verifyEmailCode } from '../lib/auth'
 import { goAuth } from '../lib/routes'
-import LibrisMark from './LibrisMark'
+import LibraMark from './LibraMark'
 
 function BrandLink() {
   return (
@@ -13,9 +13,9 @@ function BrandLink() {
         goAuth(null)
       }}
     >
-      <LibrisMark />
+      <LibraMark />
       <span className="brand-text">
-        <strong>Libris</strong>
+        <strong>Libra</strong>
         <span className="muted tiny">Author studio</span>
       </span>
     </a>
@@ -436,7 +436,7 @@ function LoginForm({ onUser, onToast, onSwitch }) {
       </button>
 
       <p className="auth-switch">
-        New to Libris?{' '}
+        New to Libra?{' '}
         <button type="button" onClick={() => onSwitch('author-signup')}>
           Create an author account
         </button>

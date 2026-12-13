@@ -576,6 +576,16 @@ a {
     0 22px 40px -14px rgba(30, 20, 5, 0.65);
 }
 
+.cover-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+  pointer-events: none;
+}
+
 .cover-initials {
   position: absolute;
   top: 18px;
@@ -1936,6 +1946,40 @@ a {
 
 .bookmark-btn.is-active {
   color: #b07d10;
+}
+
+.author-cover-btn {
+  position: absolute;
+  top: 9px;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 31px;
+  height: 31px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 251, 243, 0.82);
+  color: #4a3720;
+  font-size: 1rem;
+  line-height: 1;
+  box-shadow: 0 2px 8px rgba(20, 12, 0, 0.28);
+  opacity: 0.85;
+  transition: opacity 0.15s ease, background 0.15s ease;
+}
+
+.author-cover-btn:hover {
+  opacity: 1;
+  background: #fffdf7;
+}
+
+.author-cover-edit {
+  left: 9px;
+}
+
+.author-cover-delete {
+  right: 9px;
+  color: #a33a2b;
 }
 
 

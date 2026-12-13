@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import LibrisMark from './LibrisMark'
+import LibraMark from './LibraMark'
 
 const DURATION = 4200
 
@@ -121,7 +121,7 @@ export default function IntroScene({ onDone }) {
       ref={rootRef}
       className={`intro${leaving ? ' is-leaving' : ''}`}
       role="dialog"
-      aria-label="Welcome to Libris"
+      aria-label="Welcome to Libra"
       style={{ '--p': 0 }}
     >
       <div className="intro-stage" aria-hidden="true">
@@ -143,8 +143,8 @@ export default function IntroScene({ onDone }) {
       </div>
 
       <div className="intro-copy">
-        <LibrisMark />
-        <h1 className="intro-title">Libris</h1>
+        <LibraMark />
+        <h1 className="intro-title">Libra</h1>
         <p className="intro-tagline">A quiet shelf for the stories you want to keep.</p>
         <div className="intro-progress" aria-hidden="true">
           <span />
