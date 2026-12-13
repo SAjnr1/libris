@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { displayName, requestPasswordReset, resendVerificationCode, resetPasswordWithCode, signIn, signInWithGoogle, signOut, signUp, usingLocalAuth, verifyEmailCode } from '../lib/auth'
+import { displayName, isEmailNotVerifiedError, requestPasswordReset, resendVerificationCode, resetPasswordWithCode, signIn, signInWithGoogle, signOut, signUp, usingLocalAuth, verifyEmailCode } from '../lib/auth'
 import { goAuth } from '../lib/routes'
 import LibrisMark from './LibrisMark'
 
@@ -33,10 +33,19 @@ function LoginForm({ onUser, onToast, onSwitch }) {
   const [newPassword, setNewPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [cooldown, setCooldown] = useState(0)
+  const [verifyEmail, setVerifyEmail] = useState('')
+  const [verifyCode, setVerifyCode] = useState('')
+  const [verifyCooldown, setVerifyCooldown] = useState(0)
+  const [verifyResendBusy, setVerifyResendBusy] = useState(false)
   const emailRef = useRef(null)
+  const verifyCodeRef = useRef(null)
 
   useEffect(() => {
     emailRef.current?.focus()
+  }, [view])
+
+  useEffect(() => {
+    if (view === 'verify') verifyCodeRef.current?.focus()
   }, [view])
 
   useEffect(() => {
@@ -44,6 +53,12 @@ function LoginForm({ onUser, onToast, onSwitch }) {
     const timer = setInterval(() => setCooldown((value) => (value > 0 ? value - 1 : 0)), 1000)
     return () => clearInterval(timer)
   }, [cooldown])
+
+  useEffect(() => {
+    if (verifyCooldown <= 0) return
+    const timer = setInterval(() => setVerifyCooldown((value) => (value > 0 ? value - 1 : 0)), 1000)
+    return () => clearInterval(timer)
+  }, [verifyCooldown])
 
   const submitLogin = async (event) => {
     event.preventDefault()
@@ -55,9 +70,58 @@ function LoginForm({ onUser, onToast, onSwitch }) {
       onUser(account)
       onToast(`Logged in as ${displayName(account)}.`)
     } catch (problem) {
+      if (isEmailNotVerifiedError(problem)) {
+        try {
+          await resendVerificationCode({ email })
+          setVerifyEmail(email)
+          setVerifyCode('')
+          setView('verify')
+          onToast('Verification code sent. Check your inbox.')
+        } catch (resendProblem) {
+          setError(resendProblem.message)
+        }
+        return
+      }
       setError(problem.message)
     } finally {
       setBusy(false)
+    }
+  }
+
+  const submitVerify = async (event) => {
+    event.preventDefault()
+    if (busy) return
+    setBusy(true)
+    setError('')
+    try {
+      const user = await verifyEmailCode({ email: verifyEmail, code: verifyCode })
+      if (user) {
+        onUser(user)
+        onToast(`Welcome, ${displayName(user)}.`)
+      } else {
+        onToast('Email verified. Please log in.')
+        setView('login')
+        setEmail(verifyEmail)
+      }
+    } catch (problem) {
+      setError(problem.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const resendVerifyCode = async () => {
+    if (verifyResendBusy || verifyCooldown > 0) return
+    setVerifyResendBusy(true)
+    setError('')
+    try {
+      await resendVerificationCode({ email: verifyEmail })
+      setVerifyCooldown(30)
+      onToast('Verification code resent.')
+    } catch (problem) {
+      setError(problem.message)
+    } finally {
+      setVerifyResendBusy(false)
     }
   }
 
@@ -217,6 +281,53 @@ function LoginForm({ onUser, onToast, onSwitch }) {
 
         <p className="auth-switch">
           <button type="button" onClick={() => setView('login')}>
+            Back to log in
+          </button>
+        </p>
+      </form>
+    )
+  }
+
+  if (view === 'verify') {
+    return (
+      <form className="auth-form" onSubmit={submitVerify}>
+        <p className="auth-sub">Enter the code sent to {verifyEmail}.</p>
+
+        <label className="field">
+          Code
+          <input
+            ref={verifyCodeRef}
+            type="text"
+            inputMode="numeric"
+            value={verifyCode}
+            onChange={(event) => setVerifyCode(event.target.value)}
+            placeholder="6-digit code"
+            required
+          />
+        </label>
+
+        {error && (
+          <p className="form-error" role="alert">
+            {error}
+          </p>
+        )}
+
+        <button type="submit" className="btn primary auth-submit" disabled={busy}>
+          {busy ? 'Verifying…' : 'Verify'}
+        </button>
+
+        <p className="auth-switch">
+          <button
+            type="button"
+            disabled={verifyResendBusy || verifyCooldown > 0}
+            onClick={resendVerifyCode}
+          >
+            {verifyCooldown > 0 ? `Resend code in ${verifyCooldown}s` : 'Resend code'}
+          </button>
+        </p>
+
+        <p className="auth-switch">
+          <button type="button" onClick={() => { setView('login'); setError('') }}>
             Back to log in
           </button>
         </p>

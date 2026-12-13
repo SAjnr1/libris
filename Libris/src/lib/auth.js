@@ -90,6 +90,18 @@ function validate({ name, email, password }, { requireName = false } = {}) {
   }
 }
 
+// True when an error means the account exists but its email is not verified yet.
+export function isEmailNotVerifiedError(error) {
+  const code = String(error?.code || '').toUpperCase()
+  if (code === 'EMAIL_NOT_VERIFIED') return true
+  const rawCode = String(error?.error?.code || error?.body?.code || '').toUpperCase()
+  if (rawCode === 'EMAIL_NOT_VERIFIED') return true
+  const lowerCode = String(error?.code || '').toLowerCase()
+  if (lowerCode === 'email_not_confirmed' || lowerCode === 'email_not_verified') return true
+  const message = String(error?.message || '')
+  return /confirm your email address first|email.*not.*verified|verification required|not confirmed/i.test(message)
+}
+
 export function displayName(user) {
   if (!user) return ''
   if (user.name) return user.name
@@ -175,6 +187,19 @@ export async function signIn({ email, password }) {
       if (user) saveAccount(user)
       return user
     } catch (error) {
+      const rawCode = String(error?.error?.code || error?.body?.code || error?.code || '').toUpperCase()
+      const code = String(error?.code || '').toLowerCase()
+      const message = String(error?.message || '')
+      const needsVerification =
+        rawCode === 'EMAIL_NOT_VERIFIED' ||
+        code === 'email_not_confirmed' ||
+        code === 'email_not_verified' ||
+        /email.*not.*verified|verification required|not confirmed/i.test(message)
+      if (needsVerification) {
+        const problem = new Error('Confirm your email address first, then log in.')
+        problem.code = 'EMAIL_NOT_VERIFIED'
+        throw problem
+      }
       throw new Error(friendly(error))
     }
   }
