@@ -1,0 +1,13 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Libris in Chrome",
+      "type": "chrome",
+      "request": "launch",
+      "url": "http://localhost:5198",
+      "webRoot": "${workspaceFolder}/src",
+      "preLaunchTask": "libris: dev server"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "libris: dev server",
+      "detail": "Vite dev server on http://localhost:5198",
+      "type": "npm",
+      "script": "dev",
+      "args": ["--", "--port", "5198", "--strictPort"],
+      "isBackground": true,
+      "problemMatcher": {
+        "owner": "vite",
+        "pattern": {
+          "regexp": "^(.*):(\\d+):(\\d+):\\s+(error|warning):\\s+(.*)$",
+          "file": 1,
+          "line": 2,
+          "column": 3,
+          "severity": 4,
+          "message": 5
+        },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "vite --port",
+          "endsPattern": "ready in"
+        }
+      }
+    }
+  ]
+}
