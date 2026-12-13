@@ -20,7 +20,7 @@ function titleFromFilename(name) {
     .trim()
 }
 
-export default function UploadDialog({ initial, onClose, onSubmit, heading = 'Publish a novel', submitLabel = 'Publish to library' }) {
+export default function UploadDialog({ initial, onClose, onSubmit, heading = 'Publish a book', submitLabel = 'Publish to library' }) {
   const [title, setTitle] = useState(initial?.title ?? '')
   const [author, setAuthor] = useState(initial?.author ?? '')
   const [description, setDescription] = useState(initial?.description ?? '')
@@ -54,7 +54,7 @@ export default function UploadDialog({ initial, onClose, onSubmit, heading = 'Pu
     try {
       const { text: content } = await extractUploadText(file)
       if (content.length > MAX_CHARS) {
-        setError('That novel is longer than 1.5 million characters. Split it into smaller parts.')
+        setError('That book is longer than 1.5 million characters. Split it into smaller parts.')
         return
       }
       setError('')
@@ -76,11 +76,11 @@ export default function UploadDialog({ initial, onClose, onSubmit, heading = 'Pu
     const cleanTitle = title.trim()
 
     if (!cleanText) {
-      setError('Add a file or paste the text of the novel first.')
+      setError('Add a file or paste the text of the book first.')
       return
     }
     if (!cleanTitle) {
-      setError('Give the novel a title.')
+      setError('Give the book a title.')
       return
     }
 
@@ -294,7 +294,7 @@ export default function UploadDialog({ initial, onClose, onSubmit, heading = 'Pu
 
           {mode === 'paste' && (
             <label className="field">
-              <span>Novel text</span>
+              <span>Book text</span>
               <textarea
                 className="paste-area"
                 value={text}

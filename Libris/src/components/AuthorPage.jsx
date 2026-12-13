@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { displayName } from '../lib/auth'
 import { goAuth } from '../lib/routes'
 import { UNCATEGORIZED } from '../lib/categories'
-import LibraMark from './LibraMark'
+import LibrisMark from './LibrisMark'
 
 function hueFor(value) {
   let hash = 0
@@ -57,7 +57,7 @@ export default function AuthorPage({ user, novels, cloud, onAdd, onEdit, onDelet
       },
       {
         id: 'add',
-        label: 'Add a novel',
+        label: 'Add a book',
         glyph: '＋',
         active: false,
         run: onAdd,
@@ -114,14 +114,14 @@ export default function AuthorPage({ user, novels, cloud, onAdd, onEdit, onDelet
       <div className="author-page">
         <header className="site-header">
           <div className="brand">
-            <strong>Libra</strong>
+            <strong>Libris</strong>
             <span className="muted tiny">Author studio</span>
           </div>
         </header>
         <main className="library-main">
           <section className="empty-state">
             <h1>Log in to continue</h1>
-            <p className="muted">You need an account to manage your novels.</p>
+            <p className="muted">You need an account to manage your books.</p>
             <div className="empty-actions">
               <button type="button" className="btn primary" onClick={() => goAuth('author-login')}>
                 Log in as author
@@ -137,9 +137,9 @@ export default function AuthorPage({ user, novels, cloud, onAdd, onEdit, onDelet
     <div className="author-page">
       <header className="site-header">
         <div className="brand">
-          <LibraMark />
+          <LibrisMark />
           <span className="brand-text">
-            <strong>Libra</strong>
+            <strong>Libris</strong>
             <span className="muted tiny">Author studio</span>
           </span>
         </div>
@@ -160,14 +160,14 @@ export default function AuthorPage({ user, novels, cloud, onAdd, onEdit, onDelet
         <section className="author-hero">
           <div>
             <p className="auth-eyebrow">Author studio</p>
-            <h1>Your novels</h1>
+            <h1>Your books</h1>
             <p className="muted">
               Signed in as {displayName(user)}. Add a new book, edit one you have published, or remove
               one from the shelf.
             </p>
           </div>
           <button type="button" className="btn primary" onClick={onAdd}>
-            ＋ Add a novel
+            ＋ Add a book
           </button>
         </section>
 
@@ -176,13 +176,13 @@ export default function AuthorPage({ user, novels, cloud, onAdd, onEdit, onDelet
             <div className="empty-illustration" aria-hidden="true">
               ✍
             </div>
-            <h1>No novels yet</h1>
+            <h1>No books yet</h1>
             <p className="muted">
-              You have not published anything. Add your first novel to put it on the shared shelf.
+              You have not published anything. Add your first book to put it on the shared shelf.
             </p>
             <div className="empty-actions">
               <button type="button" className="btn primary" onClick={onAdd}>
-                Add your first novel
+                Add your first book
               </button>
             </div>
           </section>
@@ -214,8 +214,8 @@ export default function AuthorPage({ user, novels, cloud, onAdd, onEdit, onDelet
                       type="button"
                       className="author-cover-btn author-cover-edit"
                       onClick={() => onEdit(novel)}
-                      title="Edit novel"
-                      aria-label="Edit novel"
+                      title="Edit book"
+                      aria-label="Edit book"
                     >
                       ✎
                     </button>
@@ -223,8 +223,8 @@ export default function AuthorPage({ user, novels, cloud, onAdd, onEdit, onDelet
                       type="button"
                       className="author-cover-btn author-cover-delete"
                       onClick={() => onDelete(novel)}
-                      title="Delete novel"
-                      aria-label="Delete novel"
+                      title="Delete book"
+                      aria-label="Delete book"
                     >
                       🗑
                     </button>

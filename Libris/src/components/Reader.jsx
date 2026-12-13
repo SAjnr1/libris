@@ -326,7 +326,7 @@ export default function Reader({
               className={`icon-btn${bookmarked ? ' is-bookmarked' : ''}`}
               onClick={onToggleBookmark}
               aria-pressed={bookmarked}
-              title={bookmarked ? 'Remove bookmark' : 'Bookmark this novel'}
+              title={bookmarked ? 'Remove bookmark' : 'Bookmark this book'}
             >
               {bookmarked ? '★' : '☆'}
             </button>
@@ -335,7 +335,7 @@ export default function Reader({
             type="button"
             className={`icon-btn${marks.length ? ' has-marks' : ''}`}
             onClick={() => setPanel(panel === 'marks' ? null : 'marks')}
-            title={`Bookmarks in this novel${marks.length ? ` (${marks.length})` : ''}`}
+            title={`Bookmarks in this book${marks.length ? ` (${marks.length})` : ''}`}
           >
             ⚑
           </button>
@@ -379,9 +379,9 @@ export default function Reader({
       )}
 
       {panel === 'marks' && (
-        <div className="reader-panel" role="dialog" aria-label="Bookmarks in this novel">
+        <div className="reader-panel" role="dialog" aria-label="Bookmarks in this book">
           <div className="panel-head">
-            <p className="panel-title">Bookmarks in this novel</p>
+            <p className="panel-title">Bookmarks in this book</p>
             <span className="muted tiny">{marks.length}</span>
           </div>
 

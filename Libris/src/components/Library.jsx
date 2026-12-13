@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { displayName } from '../lib/auth'
 import { UNCATEGORIZED } from '../lib/categories'
-import LibraMark from './LibraMark'
+import LibrisMark from './LibrisMark'
 
 function hueFor(value) {
   let hash = 0
@@ -309,10 +309,10 @@ export default function Library({
     >
       <header className="site-header">
         <a className="brand" href="#" onClick={(event) => event.preventDefault()}>
-          <LibraMark />
+          <LibrisMark />
           <span className="brand-text">
-            <strong>Libra</strong>
-            <span className="muted tiny">A shared shelf of novels</span>
+            <strong>Libris</strong>
+            <span className="muted tiny">A shared shelf of books</span>
           </span>
         </a>
 
@@ -345,12 +345,12 @@ export default function Library({
             </div>
             <h1>The shelf is empty</h1>
             <p className="muted">
-              Upload a novel as text, Markdown, PDF or Word. Chapters are detected automatically and
+              Upload a book as text, Markdown, PDF or Word. Chapters are detected automatically and
               everyone can read it right here, with saved progress and a comfortable reader.
             </p>
             <div className="empty-actions">
               <button type="button" className="btn primary" onClick={onUploadClick}>
-                Upload your first novel
+                Upload your first book
               </button>
             </div>
             <p className="muted tiny">
@@ -387,11 +387,11 @@ export default function Library({
                 </span>
                 <h2>No bookmarks yet</h2>
                 <p className="muted">
-                  Tap the star on any cover to keep a novel in this section for later.
+                  Tap the star on any cover to keep a book in this section for later.
                 </p>
               </div>
             ) : visible.length === 0 ? (
-              <p className="no-results">No novels match those filters.</p>
+              <p className="no-results">No books match those filters.</p>
             ) : (
               <div className="shelf">
                 {visible.map((novel) => (
@@ -414,7 +414,7 @@ export default function Library({
       {dragging && (
         <div className="drop-overlay">
           <div className="drop-overlay-inner">
-            <strong>Drop your novel to publish it</strong>
+            <strong>Drop your book to publish it</strong>
             <span className="muted">.txt, .md, .pdf and .docx files, up to 50 MB</span>
           </div>
         </div>

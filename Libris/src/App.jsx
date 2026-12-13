@@ -7,7 +7,7 @@ import Library from './components/Library'
 import Reader from './components/Reader'
 import SettingsDialog from './components/SettingsDialog'
 import UploadDialog from './components/UploadDialog'
-import LibraMark from './components/LibraMark'
+import LibrisMark from './components/LibrisMark'
 import { currentUser, isAuthor, signOut } from './lib/auth'
 import { extractUploadText, MAX_UPLOAD_BYTES, unsupportedMessage, uploadKind } from './lib/extract'
 import { authRouteFromHash, goAuth } from './lib/routes'
@@ -216,7 +216,7 @@ export default function App() {
         setLibrary(loadLibrary())
         setBookmarks(loadBookmarks())
         setProgressMap(loadProgressMap())
-        setToast('Could not reach the library database — showing novels saved in this browser.')
+        setToast('Could not reach the library database — showing books saved in this browser.')
       })
       .finally(() => {
         if (!cancelled) setLoading(false)
@@ -295,8 +295,8 @@ export default function App() {
       return null
     } catch (error) {
       return error?.code === 'local-full'
-        ? 'Could not save the novel — this browser’s storage is full. Try a shorter file.'
-        : 'Could not save the novel — check the database connection and try again.'
+        ? 'Could not save the book — this browser’s storage is full. Try a shorter file.'
+        : 'Could not save the book — check the database connection and try again.'
     }
   }, [])
 
@@ -307,7 +307,7 @@ export default function App() {
       } catch {
         // Private mode — the intent simply is not remembered.
       }
-      setToast('Log in as an author to publish a novel.')
+      setToast('Log in as an author to publish a book.')
       goAuth('author-login')
       return
     }
@@ -344,7 +344,7 @@ export default function App() {
       setToast(`“${updated.title}” was updated.`)
       return null
     } catch {
-      return 'Could not update the novel — check the database connection and try again.'
+      return 'Could not update the book — check the database connection and try again.'
     }
   }, [])
 
@@ -367,7 +367,7 @@ export default function App() {
 
   const handleDelete = useCallback(async (novel) => {
     if (usingCloud && (!user || novel.ownerId !== user.id)) {
-      setToast('Only the author can remove this novel.')
+      setToast('Only the author can remove this book.')
       return
     }
     if (!window.confirm(`Remove “${novel.title}” from the library?`)) return
@@ -375,7 +375,7 @@ export default function App() {
     try {
       await removeNovel(novel.id)
     } catch {
-      setToast('Could not remove the novel — try again.')
+      setToast('Could not remove the book — try again.')
       return
     }
 
@@ -405,7 +405,7 @@ export default function App() {
   const toggleBookmark = useCallback(
     async (id) => {
       if (!user) {
-        setToast('Log in to bookmark novels.')
+        setToast('Log in to bookmark books.')
         goAuth('login')
         return
       }
@@ -441,10 +441,10 @@ export default function App() {
           <main className="library-main">
             <section className="empty-state">
               <div className="empty-illustration" aria-hidden="true">
-                <LibraMark />
+                <LibrisMark />
               </div>
               <h1>Opening the shelf…</h1>
-              <p className="muted">Fetching novels from the shared library.</p>
+              <p className="muted">Fetching books from the shared library.</p>
             </section>
           </main>
         </div>
@@ -530,7 +530,7 @@ export default function App() {
               } catch {
                 // Private mode — the intent simply is not remembered.
               }
-              setToast('Log in as an author to publish a novel.')
+              setToast('Log in as an author to publish a book.')
               goAuth('author-login')
               return
             }
@@ -554,7 +554,7 @@ export default function App() {
           initial={upload.initial}
           onClose={() => setUpload({ open: false, initial: null, editingId: null })}
           onSubmit={upload.editingId ? (draft) => handleUpdate(upload.editingId, draft) : publish}
-          heading={upload.editingId ? 'Edit novel' : 'Publish a novel'}
+          heading={upload.editingId ? 'Edit book' : 'Publish a book'}
           submitLabel={upload.editingId ? 'Save changes' : 'Publish to library'}
         />
       )}
@@ -577,7 +577,7 @@ export default function App() {
       )}
 
       <footer className="site-footer" role="contentinfo">
-        © 2026 Libra. All rights reserved.
+        © 2026 Libris. All rights reserved.
       </footer>
     </>
   )

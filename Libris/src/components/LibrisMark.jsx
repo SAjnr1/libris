@@ -1,4 +1,4 @@
-export default function LibraMark() {
+export default function LibrisMark() {
   return (
     <span className="brand-mark" aria-hidden="true">
       <svg viewBox="0 0 40 44" focusable="false" role="presentation">

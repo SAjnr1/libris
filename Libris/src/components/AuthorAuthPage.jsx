@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { displayName, isAuthor, isEmailNotVerifiedError, registerAuthor, requestPasswordReset, resendVerificationCode, resetPasswordWithCode, signIn, signInWithGoogle, signOut, signUp, usingLocalAuth, verifyEmailCode } from '../lib/auth'
 import { goAuth } from '../lib/routes'
-import LibraMark from './LibraMark'
+import LibrisMark from './LibrisMark'
 
 function BrandLink() {
   return (
@@ -13,9 +13,9 @@ function BrandLink() {
         goAuth(null)
       }}
     >
-      <LibraMark />
+      <LibrisMark />
       <span className="brand-text">
-        <strong>Libra</strong>
+        <strong>Libris</strong>
         <span className="muted tiny">Author studio</span>
       </span>
     </a>
@@ -436,7 +436,7 @@ function LoginForm({ onUser, onToast, onSwitch }) {
       </button>
 
       <p className="auth-switch">
-        New to Libra?{' '}
+        New to Libris?{' '}
         <button type="button" onClick={() => onSwitch('author-signup')}>
           Create an author account
         </button>
@@ -706,7 +706,7 @@ function AccountPanel({ user }) {
       </div>
 
       <p className="auth-sub">
-        You are signed in as an author. Your published novels are tied to this account.
+        You are signed in as an author. Your published books are tied to this account.
       </p>
 
       <div className="auth-actions" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
@@ -746,7 +746,7 @@ function LogoutPanel({ user, onUser, onToast }) {
   return (
     <>
       <p className="auth-sub">
-        Log out of <strong>{user.email}</strong>? Your novels stay on the shelf — only your session
+        Log out of <strong>{user.email}</strong>? Your books stay on the shelf — only your session
         on this device ends.
       </p>
 
@@ -772,17 +772,17 @@ const COPY = {
   'author-login': {
     eyebrow: 'Author studio',
     title: 'Log in as an author',
-    blurb: 'Manage the novels you have published on the shared shelf.',
+    blurb: 'Manage the books you have published on the shared shelf.',
   },
   'author-signup': {
     eyebrow: 'Author studio',
     title: 'Create an author account',
-    blurb: 'Publish your own novels and keep them in one place.',
+    blurb: 'Publish your own books and keep them in one place.',
   },
   'author-account': {
     eyebrow: 'Author account',
     title: 'Signed in',
-    blurb: 'Your published novels are tied to this account.',
+    blurb: 'Your published books are tied to this account.',
   },
   'author-logout': {
     eyebrow: 'Signing out',

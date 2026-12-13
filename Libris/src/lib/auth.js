@@ -1,4 +1,4 @@
-// Accounts for Libra.
+// Accounts for Libris.
 //
 // With Neon configured this is Managed Better Auth (email + password). Without
 // it, accounts are kept in this browser only, with salted PBKDF2 hashes, so

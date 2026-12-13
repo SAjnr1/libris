@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { displayName, isEmailNotVerifiedError, requestPasswordReset, resendVerificationCode, resetPasswordWithCode, signIn, signInWithGoogle, signOut, signUp, usingLocalAuth, verifyEmailCode } from '../lib/auth'
 import { goAuth } from '../lib/routes'
-import LibraMark from './LibraMark'
+import LibrisMark from './LibrisMark'
 
 function BrandLink() {
   return (
@@ -13,10 +13,10 @@ function BrandLink() {
         goAuth(null)
       }}
     >
-      <LibraMark />
+      <LibrisMark />
       <span className="brand-text">
-        <strong>Libra</strong>
-        <span className="muted tiny">A shared shelf of novels</span>
+        <strong>Libris</strong>
+        <span className="muted tiny">A shared shelf of books</span>
       </span>
     </a>
   )
@@ -408,7 +408,7 @@ function LoginForm({ onUser, onToast, onSwitch }) {
       </button>
 
       <p className="auth-switch">
-        New to Libra?{' '}
+        New to Libris?{' '}
         <button type="button" onClick={() => onSwitch('signup')}>
           Create an account
         </button>
@@ -694,7 +694,7 @@ function AccountPanel({ user }) {
       </div>
 
       <p className="auth-sub">
-        Bookmarked novels, saved spots and reading progress follow this account, so your place is
+        Bookmarked books, saved spots and reading progress follow this account, so your place is
         waiting on any device.
       </p>
 
@@ -735,7 +735,7 @@ function LogoutPanel({ user, onUser, onToast }) {
   return (
     <>
       <p className="auth-sub">
-        Log out of <strong>{user.email}</strong>? Your novels stay on the shelf — only your session
+        Log out of <strong>{user.email}</strong>? Your books stay on the shelf — only your session
         on this device ends.
       </p>
 
@@ -760,13 +760,13 @@ function LogoutPanel({ user, onUser, onToast }) {
 const COPY = {
   login: {
     eyebrow: 'Welcome back',
-    title: 'Log in to Libra',
+    title: 'Log in to Libris',
     blurb: 'Pick up where you left off, with your bookmarks and reading positions intact.',
   },
   signup: {
     eyebrow: 'Join the shelf',
     title: 'Create your account',
-    blurb: 'Keep your place in every novel and carry your bookmarks between devices.',
+    blurb: 'Keep your place in every book and carry your bookmarks between devices.',
   },
   account: {
     eyebrow: 'Your account',
