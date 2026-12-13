@@ -18,6 +18,12 @@ const FONTS = [
   { id: 'classic', label: 'Classic', hint: 'Old-style print, Palatino' },
   { id: 'humanist', label: 'Humanist', hint: 'Friendly and wide, Trebuchet' },
   { id: 'mono', label: 'Mono', hint: 'Evenly spaced, technical' },
+  { id: 'arial', label: 'Arial', hint: 'Common sans-serif' },
+  { id: 'times', label: 'Times New Roman', hint: 'Classic serif print' },
+  { id: 'calibri', label: 'Calibri', hint: 'Modern sans-serif' },
+  { id: 'georgia', label: 'Georgia', hint: 'Readable serif' },
+  { id: 'verdana', label: 'Verdana', hint: 'Wide and clear' },
+  { id: 'courier', label: 'Courier New', hint: 'Typewriter mono' },
 ]
 
 const SIZES = [

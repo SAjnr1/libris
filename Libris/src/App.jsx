@@ -7,6 +7,7 @@ import Library from './components/Library'
 import Reader from './components/Reader'
 import SettingsDialog from './components/SettingsDialog'
 import UploadDialog from './components/UploadDialog'
+import LibrisMark from './components/LibrisMark'
 import { currentUser, isAuthor, signOut } from './lib/auth'
 import { extractUploadText, MAX_UPLOAD_BYTES, unsupportedMessage, uploadKind } from './lib/extract'
 import { parseNovel } from './lib/parse'
@@ -493,7 +494,7 @@ export default function App() {
           <main className="library-main">
             <section className="empty-state">
               <div className="empty-illustration" aria-hidden="true">
-                ▤
+                <LibrisMark />
               </div>
               <h1>Opening the shelf…</h1>
               <p className="muted">Fetching novels from the shared library.</p>
@@ -572,11 +573,9 @@ export default function App() {
           novels={library}
           progressMap={progressMap}
           bookmarks={bookmarks}
-          cloud={usingCloud}
           user={user}
           onToggleBookmark={toggleBookmark}
           onOpen={setReadingId}
-          onDelete={handleDelete}
           onUploadClick={() => {
             if (usingCloud && !isAuthorAccount) {
               try {

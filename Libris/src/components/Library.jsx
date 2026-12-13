@@ -48,8 +48,7 @@ function formatRelative(timestamp) {
   return 'just now'
 }
 
-function NovelCard({ novel, progress, bookmarked, onOpen, onDelete, onToggleBookmark, cloud, user }) {
-  const canDelete = !cloud || (user && novel.ownerId && novel.ownerId === user.id)
+function NovelCard({ novel, progress, bookmarked, onOpen, onToggleBookmark, user }) {
   const hue = hueFor(novel.title + novel.author)
   const percent = Math.round((progress?.percent ?? 0) * 100)
 
@@ -66,10 +65,8 @@ function NovelCard({ novel, progress, bookmarked, onOpen, onDelete, onToggleBook
           aria-label={`Read ${novel.title}`}
         >
           <span className="cover-initials">{initialsFor(novel.title)}</span>
-          <span className="cover-meta">
-            <span className="cover-title">{novel.title}</span>
-            {novel.author && <span className="cover-author">{novel.author}</span>}
-          </span>
+          <span className="cover-title">{novel.title}</span>
+          {novel.author && <span className="cover-author">{novel.author}</span>}
           <span className="cover-cta">{percent > 0 ? 'Continue' : 'Read'}</span>
         </button>
         {user && (
@@ -105,16 +102,6 @@ function NovelCard({ novel, progress, bookmarked, onOpen, onDelete, onToggleBook
               {percent > 0 ? `${percent}% read` : `Added ${formatRelative(novel.createdAt)}`}
             </span>
           </div>
-          {canDelete && (
-            <button
-              type="button"
-              className="icon-btn danger"
-              title="Remove from library"
-              onClick={() => onDelete(novel)}
-            >
-              ✕
-            </button>
-          )}
         </div>
       </div>
     </article>
@@ -125,11 +112,9 @@ export default function Library({
   novels,
   progressMap,
   bookmarks,
-  cloud = false,
   user = null,
   onToggleBookmark,
   onOpen,
-  onDelete,
   onUploadClick,
   onFiles,
   onOpenSettings,
@@ -333,17 +318,6 @@ export default function Library({
         </a>
 
         <div className="header-actions">
-          <label className="search">
-            <span aria-hidden="true">⌕</span>
-            <input
-              type="search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search titles or authors"
-              aria-label="Search the library"
-            />
-          </label>
-
           <button
             type="button"
             className={`account-btn${user ? ' is-signed-in' : ''}`}
@@ -387,10 +361,16 @@ export default function Library({
         ) : (
           <>
             <div className="library-toolbar">
-              <p className="muted small">
-                {visible.length} {visible.length === 1 ? 'novel' : 'novels'}
-                {query ? ` matching “${query}”` : ''}
-              </p>
+              <label className="search">
+                <span aria-hidden="true">⌕</span>
+                <input
+                  type="search"
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  placeholder="Search titles or authors"
+                  aria-label="Search the library"
+                />
+              </label>
               <label className="sort">
                 <span className="muted small">Sort</span>
                 <select value={sort} onChange={(event) => setSort(event.target.value)}>
@@ -422,9 +402,7 @@ export default function Library({
                     progress={progressMap[novel.id]}
                     bookmarked={bookmarkSet.has(novel.id)}
                     onOpen={onOpen}
-                    onDelete={onDelete}
                     onToggleBookmark={onToggleBookmark}
-                    cloud={cloud}
                     user={user}
                   />
                 ))}
@@ -442,14 +420,6 @@ export default function Library({
           </div>
         </div>
       )}
-
-      <footer className="site-footer">
-        <span className="muted tiny">
-          {cloud
-            ? 'Novels, bookmarks and reading progress are saved to the shared shelf.'
-            : 'Novels are stored in this browser. Use “Share link” in the reader to send one to someone else.'}
-        </span>
-      </footer>
 
       <nav
         className={`nav-orbit${menuOpen ? ' is-open' : ''}`}
