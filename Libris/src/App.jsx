@@ -102,17 +102,35 @@ export default function App() {
   }, [])
 
   // Restore a saved session, then follow sign-ins and sign-outs.
+  // The OAuth redirect lands back here with a `neon_auth_session_verifier`
+  // query param; `currentUser()` (-> `neon.auth.getSession()`) exchanges it
+  // for a session. Retry a few times because the exchange can race with React
+  // StrictMode's double mount in development or with a slow first consent.
   useEffect(() => {
     let cancelled = false
-    currentUser()
-      .then((account) => {
-        if (!cancelled) setUser(account)
-      })
-      .catch(() => {})
-      .finally(() => {
-        if (!cancelled) setAuthReady(true)
-      })
-
+    const hadVerifier = new URLSearchParams(window.location.search).has(
+      'neon_auth_session_verifier',
+    )
+    const run = async () => {
+      let account = null
+      const attempts = hadVerifier ? 5 : 1
+      for (let i = 0; i < attempts && !cancelled; i++) {
+        try {
+          account = await currentUser()
+        } catch {
+          account = null
+        }
+        if (account || !hadVerifier) break
+        await new Promise((resolve) => setTimeout(resolve, 300))
+      }
+      if (cancelled) return
+      setUser(account)
+      setAuthReady(true)
+      if (hadVerifier && !account) {
+        setToast('Google sign-in did not complete — please try again.')
+      }
+    }
+    run()
     return () => {
       cancelled = true
     }
@@ -601,6 +619,8 @@ export default function App() {
           onChange={handleSiteChange}
           onReset={() => handleSiteChange(DEFAULT_SITE_SETTINGS)}
           onClose={() => setSettingsOpen(false)}
+          user={user}
+          onToast={setToast}
         />
       )}
 
@@ -609,6 +629,10 @@ export default function App() {
           {toast}
         </div>
       )}
+
+      <footer className="site-footer" role="contentinfo">
+        © 2026 Libris. All rights reserved.
+      </footer>
     </>
   )
 }

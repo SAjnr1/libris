@@ -42,6 +42,15 @@ function friendly(error) {
   if (code.includes('rate') || /too many|after \d+ seconds/i.test(message)) {
     return 'Too many attempts — wait a moment and try again.'
   }
+  if (/invalid otp|invalid code|invalid verification/i.test(message) || code.includes('invalid_otp')) {
+    return 'That code is not correct. Check it and try again.'
+  }
+  if (/otp expired|code expired|expired/i.test(message) || code.includes('otp_expired')) {
+    return 'That code has expired. Request a new one.'
+  }
+  if (/too many attempts/i.test(message) || code.includes('too_many_attempts')) {
+    return 'Too many attempts — wait a moment and try again.'
+  }
   return message || 'Something went wrong. Try again.'
 }
 
@@ -180,6 +189,125 @@ export async function signIn({ email, password }) {
   const user = { id: account.id, email: account.email, name: account.name }
   saveAccount(user)
   return user
+}
+
+export async function signInWithGoogle() {
+  if (!neon) {
+    throw new Error('Google sign-in needs Neon Auth to be configured.')
+  }
+  try {
+    // This call starts a full-page redirect to Google's consent screen, so
+    // there is no signed-in user to read here — the browser leaves before
+    // anything meaningful comes back. App.jsx's mount effect (which calls
+    // currentUser() -> neon.auth.getSession()) picks up the session once
+    // Google redirects back to callbackURL.
+    await neon.auth.signIn.social({ provider: 'google', callbackURL: window.location.origin })
+  } catch (error) {
+    throw new Error(friendly(error))
+  }
+}
+
+export async function linkGoogleAccount() {
+  if (!neon) throw new Error('Google linking needs Neon configured.')
+  try {
+    await neon.auth.linkSocial({
+      provider: 'google',
+      callbackURL: window.location.origin,
+    })
+  } catch (error) {
+    throw new Error(friendly(error))
+  }
+}
+
+// Returns the list of provider ids linked to the signed-in account, or null
+// when it could not be determined (so callers can fall back to showing the
+// connect action).
+export async function listLinkedProviders() {
+  if (!neon) return []
+  try {
+    const result = await neon.auth.listAccounts()
+    const accounts = Array.isArray(result) ? result : (result?.data ?? result?.accounts ?? [])
+    if (!Array.isArray(accounts)) return null
+    return accounts
+      .map((account) => String(account?.providerId || account?.provider || ''))
+      .filter(Boolean)
+  } catch {
+    return null
+  }
+}
+
+export async function verifyEmailCode({ email, code }) {
+  if (!neon) {
+    throw new Error('Email verification needs Neon Auth to be configured.')
+  }
+  try {
+    const { data, error } = await neon.auth.emailOtp.verifyEmail({
+      email: normaliseEmail(email),
+      otp: String(code || '').trim(),
+    })
+    if (error) throw error
+    let user = toUser(data?.user)
+    if (!user) {
+      try {
+        const { data: sessionData } = await neon.auth.getSession()
+        user = toUser(sessionData?.user)
+      } catch {
+        // Fall through; the caller handles a null user.
+      }
+    }
+    if (user) saveAccount(user)
+    return user
+  } catch (error) {
+    throw new Error(friendly(error))
+  }
+}
+
+export async function resendVerificationCode({ email }) {
+  if (!neon) {
+    throw new Error('Email verification needs Neon Auth to be configured.')
+  }
+  try {
+    const { error } = await neon.auth.emailOtp.sendVerificationOtp({
+      email: normaliseEmail(email),
+      type: 'email-verification',
+    })
+    if (error) throw error
+  } catch (error) {
+    throw new Error(friendly(error))
+  }
+}
+
+export async function requestPasswordReset({ email }) {
+  if (!neon) {
+    throw new Error('Password reset needs Neon Auth to be configured.')
+  }
+  const address = normaliseEmail(email)
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) {
+    throw new Error('Enter a valid email address.')
+  }
+  try {
+    const { error } = await neon.auth.forgetPassword.emailOtp({ email: address })
+    if (error) throw error
+  } catch (error) {
+    throw new Error(friendly(error))
+  }
+}
+
+export async function resetPasswordWithCode({ email, code, password }) {
+  validate({ email, password })
+  if (!neon) {
+    throw new Error('Password reset needs Neon Auth to be configured.')
+  }
+  try {
+    const { error } = await neon.auth.emailOtp.resetPassword({
+      email: normaliseEmail(email),
+      otp: String(code || '').trim(),
+      password,
+    })
+    if (error) throw error
+  } catch (error) {
+    throw new Error(friendly(error))
+  }
 }
 
 export async function signOut() {
