@@ -10,6 +10,10 @@ const AUTH_ROUTES = [
   'author-signup',
   'author-account',
   'author-logout',
+  'admin',
+  'admin-login',
+  'admin-logout',
+  'admin-dashboard',
 ]
 
 export function authRouteFromHash(hash = window.location.hash) {

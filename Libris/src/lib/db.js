@@ -252,6 +252,19 @@ export async function fetchAuthorMembership(userId) {
   return Boolean(data)
 }
 
+// Admin allowlist: a Neon Auth user is an admin only when listed here.
+// Returns true when the given user id exists in public.admins.
+export async function fetchAdminMembership(userId) {
+  if (!userId) return false
+  const { data, error } = await neon
+    .from('admins')
+    .select('user_id')
+    .eq('user_id', userId)
+    .maybeSingle()
+  if (error) throw error
+  return Boolean(data)
+}
+
 // Reading position: { chapter, fraction }.
 export async function saveProgress(novelId, progress) {
   const { error } = await neon.from('progress').upsert(

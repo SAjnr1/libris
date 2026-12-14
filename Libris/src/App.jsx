@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import AuthPage from './components/AuthPage'
+import AdminAuthPage from './components/AdminAuthPage'
+import AdminDashboard from './components/AdminDashboard'
 import AuthorAuthPage from './components/AuthorAuthPage'
 import AuthorPage from './components/AuthorPage'
 import IntroScene from './components/IntroScene'
@@ -8,7 +10,7 @@ import Reader from './components/Reader'
 import SettingsDialog from './components/SettingsDialog'
 import UploadDialog from './components/UploadDialog'
 import LibrisMark from './components/LibrisMark'
-import { currentUser, isAuthor, signOut } from './lib/auth'
+import { currentUser, isAdmin, isAuthor, signOut } from './lib/auth'
 import { extractUploadText, MAX_UPLOAD_BYTES, unsupportedMessage, uploadKind } from './lib/extract'
 import { authRouteFromHash, goAuth } from './lib/routes'
 import {
@@ -68,6 +70,8 @@ export default function App() {
   const [user, setUser] = useState(null)
   const [isAuthorAccount, setIsAuthorAccount] = useState(false)
   const [authorChecked, setAuthorChecked] = useState(false)
+  const [isAdminAccount, setIsAdminAccount] = useState(false)
+  const [adminChecked, setAdminChecked] = useState(false)
   const [authRoute, setAuthRoute] = useState(authRouteFromHash)
   const [authReady, setAuthReady] = useState(false)
   const [loading, setLoading] = useState(usingCloud)
@@ -187,11 +191,42 @@ export default function App() {
         }
       }
     }
+        run()
+    return () => {
+      cancelled = true
+    }
+  }, [user])
+
+  // Track whether the signed-in account is an admin account.
+  useEffect(() => {
+    let cancelled = false
+    const run = async () => {
+      if (!user) {
+        if (!cancelled) {
+          setIsAdminAccount(false)
+          setAdminChecked(true)
+        }
+        return
+      }
+      try {
+        const value = await isAdmin(user)
+        if (!cancelled) {
+          setIsAdminAccount(value)
+          setAdminChecked(true)
+        }
+      } catch {
+        if (!cancelled) {
+          setIsAdminAccount(false)
+          setAdminChecked(true)
+        }
+      }
+    }
     run()
     return () => {
       cancelled = true
     }
   }, [user])
+
 
   const identity = user?.id || 'guest'
 
@@ -237,6 +272,17 @@ export default function App() {
     if (!needsAuthorSession) return
     if (!user || !isAuthorAccount) goAuth('author-login')
   }, [authReady, authorChecked, authRoute, user, isAuthorAccount])
+
+  // Send visitors without an admin account away from the admin area.
+  useEffect(() => {
+    if (!authReady || !adminChecked) return
+    const needsAdminSession =
+      authRoute === 'admin' ||
+      authRoute === 'admin-logout' ||
+      authRoute === 'admin-dashboard'
+    if (!needsAdminSession) return
+    if (!user || !isAdminAccount) goAuth('admin-login')
+  }, [authReady, adminChecked, authRoute, user, isAdminAccount])
 
   const handleSiteChange = useCallback((next) => {
     setSite(next)
@@ -456,7 +502,27 @@ export default function App() {
     <>
       {introOpen && <IntroScene onDone={closeIntro} />}
 
-      {authRoute?.startsWith('author-') ? (
+      {authRoute === 'admin' || authRoute === 'admin-login' || authRoute === 'admin-logout' || authRoute === 'admin-dashboard' ? (
+        authRoute === 'admin-dashboard' ? (
+          !authReady || !adminChecked ? (
+            <div className="library">
+              <main className="library-main">
+                <section className="empty-state">
+                  <div className="empty-illustration" aria-hidden="true">
+                    ▤
+                  </div>
+                  <h1>Checking administrator access…</h1>
+                  <p className="muted">One moment.</p>
+                </section>
+              </main>
+            </div>
+          ) : !user || !isAdminAccount ? null : (
+            <AdminDashboard onToast={setToast} />
+          )
+        ) : (
+          <AdminAuthPage key={user?.id || 'anon'} route={authRoute} user={user} authReady={authReady} onUser={setUser} onToast={setToast} />
+        )
+      ) : authRoute?.startsWith('author-') ? (
         <AuthorAuthPage key={user?.id || 'anon'} route={authRoute} user={user} authReady={authReady} onUser={setUser} onToast={setToast} />
       ) : authRoute === 'author' ? (
         !authReady || !authorChecked ? (
@@ -577,7 +643,14 @@ export default function App() {
       )}
 
       <footer className="site-footer" role="contentinfo">
-        © 2026 Libris. All rights reserved.
+        {!authRoute && !readingId && (!user || (!isAuthorAccount && !isAdminAccount)) ? (
+          <button type="button" className="copyright-trigger" onClick={() => goAuth('admin-login')}>
+            ©
+          </button>
+        ) : (
+          <span>©</span>
+        )}{' '}
+        2026 Libris. All rights reserved.
       </footer>
     </>
   )

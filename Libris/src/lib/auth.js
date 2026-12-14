@@ -4,7 +4,7 @@
 // it, accounts are kept in this browser only, with salted PBKDF2 hashes, so
 // the sign-up / log-in flow still works on localhost.
 import { neon } from './neon'
-import { fetchAuthorMembership, grantAuthorMembership, registerAsAuthor } from './db'
+import { fetchAuthorMembership, fetchAdminMembership, grantAuthorMembership, registerAsAuthor } from './db'
 import {
   clearAccount,
   loadAccount,
@@ -358,6 +358,20 @@ export async function isAuthor(user) {
   }
   const account = loadAccounts().find((item) => item.id === user.id)
   return Boolean(account?.author)
+}
+
+// Whether an account is allowed to enter the admin area.
+export async function isAdmin(user) {
+  if (!user) return false
+  if (neon) {
+    try {
+      return await fetchAdminMembership(user.id)
+    } catch {
+      return false
+    }
+  }
+  const account = loadAccounts().find((item) => item.id === user.id)
+  return Boolean(account?.admin)
 }
 
 // Register an already signed-in account as an author. Used when email

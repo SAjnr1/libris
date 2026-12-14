@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { displayName } from '../lib/auth'
 import { goAuth } from '../lib/routes'
 import { UNCATEGORIZED } from '../lib/categories'
 import LibrisMark from './LibrisMark'
@@ -162,7 +161,7 @@ export default function AuthorPage({ user, novels, cloud, onAdd, onEdit, onDelet
             <p className="auth-eyebrow">Author studio</p>
             <h1>Your books</h1>
             <p className="muted">
-              Signed in as {displayName(user)}. Add a new book, edit one you have published, or remove
+              Add a new book, edit one you have published, or remove
               one from the shelf.
             </p>
           </div>
